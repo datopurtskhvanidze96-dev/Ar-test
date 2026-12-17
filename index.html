@@ -7,7 +7,7 @@
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 <style>
 :root{--blue:#0074C6}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font:16px/1.5 "Noto Sans Georgian",system-ui,sans-serif;background:#eef5fc;color:#0a1a2b}
 header{background:var(--blue);color:#fff;padding:14px 16px}
 header b{font-size:18px}header p{margin:4px 0 0;font-size:14px;opacity:.9}
@@ -28,10 +28,10 @@ model-viewer:not([ar-status]) ~ .no{display:none}
 </head>
 <body>
 <header><b>Medical Master — AR ტესტი</b><p>ნახეთ აპარატი თქვენს ოთახში, რეალურ ზომაზე.</p></header>
-<div class="tabs"><button type="button" data-m="dental-chair.glb" aria-pressed="true">სტომატოლოგიური სავარძელი</button><button type="button" data-m="intraoral-xray.glb" aria-pressed="false">რენტგენი</button></div>
+<div class="tabs"><button type="button" data-m="chair" aria-pressed="true">სტომატოლოგიური სავარძელი</button><button type="button" data-m="intraoral-xray.glb" aria-pressed="false">რენტგენი</button></div>
 <div class="box">
-  <model-viewer id="mv" src="dental-chair.glb" alt="3D მოდელი" camera-controls touch-action="pan-y" shadow-intensity="1" auto-rotate
-    ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor">
+  <model-viewer id="mv" src="dental-chair-orange.glb" alt="3D მოდელი" camera-controls touch-action="pan-y" shadow-intensity="1" auto-rotate
+    ar ar-modes="scene-viewer webxr quick-look" ar-scale="auto" ar-placement="floor">
     <button slot="ar-button" class="ar">ჩემს ოთახში (AR)</button>
   </model-viewer>
   <div class="sw" id="sw" hidden></div>
@@ -40,8 +40,59 @@ model-viewer:not([ar-status]) ~ .no{display:none}
 <div class="help"><b>როგორ:</b>
 <ol><li>დააჭირეთ „ჩემს ოთახში (AR)“ და დართეთ ნება კამერას.</li>
 <li>ნელა ამოძრავეთ ტელეფონი იატაკზე, სანამ ზედაპირს ამოიცნობს.</li>
-<li>აპარატი დადგება იატაკზე რეალურ ზომაზე. თითით გადაადგილეთ, ორი თითით მოატრიალეთ.</li>
-<li>შემოუარეთ გარშემო და მიუახლოვდით.</li></ol></div>
+<li>აპარატი დადგება იატაკზე რეალურ ზომაზე. ერთი თითით გადაადგილეთ, ორი თითით მოატრიალეთ, გაადიდეთ ან დააპატარავეთ.</li>
+<li>შემოუარეთ გარშემო და მიუახლოვდით.</li></ol><p style="margin:8px 0 0"><b>უკეთესი სტაბილურობისთვის:</b> კარგი განათება, ერთფეროვანი პრიალა იატაკის ნაცვლად ფაქტურიანი ზედაპირი (ხალიჩა, ფილის ნაკერები), ტელეფონის ნელი მოძრაობა. ფერი აირჩიეთ AR-ის ჩართვამდე.</p></div>
+<script>
+{
+const mv=document.getElementById("mv"),sw=document.getElementById("sw"),no=document.getElementById("no");
+const C=[["orange","#F26A1B","ნარინჯისფერი"],["blue","#2F6FD1","ლურჯი"],["red","#C8202F","წითელი"],["green","#1E9E6A","მწვანე"],["turquoise","#12A3B4","ფირუზისფერი"],["purple","#6B4FB8","იისფერი"],["black","#2A2E34","შავი"]];
+let col="orange",model="chair";
+const file=()=>model==="chair"?"dental-chair-"+col+".glb":model;
+sw.innerHTML=C.map(([k,c,n])=>`<button type="button" style="background:${c}" data-k="${k}" aria-label="${n}" title="${n}" aria-pressed="${k===col}"></button>`).join("");
+const show=()=>{sw.hidden=model!=="chair";sw.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===col));mv.setAttribute("src",file())};
+sw.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;col=b.dataset.k;show()});
+mv.addEventListener("ar-status",e=>{no.style.display=e.detail.status==="failed"?"block":"none"});
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{model=b.dataset.m;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));show()}));
+show();
+}
+</script>
+<style>
+:root{--blue:#0074C6}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 "Noto Sans Georgian",system-ui,sans-serif;background:#eef5fc;color:#0a1a2b}
+header{background:var(--blue);color:#fff;padding:14px 16px}
+header b{font-size:18px}header p{margin:4px 0 0;font-size:14px;opacity:.9}
+.tabs{display:flex;gap:8px;padding:12px 16px 0}
+.tabs button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #c9dbee;background:#fff;font:inherit;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.box{position:relative;margin:12px 16px;height:min(62vh,560px);border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#e4f0fb,#cfe3f6)}
+model-viewer{width:100%;height:100%}
+.ar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);min-height:52px;padding:0 24px;border-radius:999px;border:0;background:#FF5A3C;color:#fff;font:600 17px/1 inherit;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
+.sw{position:absolute;right:12px;top:12px;display:grid;gap:6px;padding:6px;border-radius:999px;background:rgba(255,255,255,.9)}
+.sw button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15);padding:0;cursor:pointer}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--blue)}
+.help{margin:0 16px 24px;padding:14px 16px;background:#fff;border-radius:16px;font-size:15px}
+.help ol{margin:6px 0 0;padding-left:20px}
+.no{display:none;position:absolute;left:12px;right:12px;bottom:16px;padding:10px 14px;border-radius:12px;background:rgba(6,30,54,.85);color:#fff;font-size:14px;text-align:center}
+model-viewer:not([ar-status]) ~ .no{display:none}
+</style>
+</head>
+<body>
+<header><b>Medical Master — AR ტესტი</b><p>ნახეთ აპარატი თქვენს ოთახში, რეალურ ზომაზე.</p></header>
+<div class="tabs"><button type="button" data-m="chair" aria-pressed="true">სტომატოლოგიური სავარძელი</button><button type="button" data-m="intraoral-xray.glb" aria-pressed="false">რენტგენი</button></div>
+<div class="box">
+  <model-viewer id="mv" src="dental-chair-orange.glb" alt="3D მოდელი" camera-controls touch-action="pan-y" shadow-intensity="1" auto-rotate
+    ar ar-modes="scene-viewer webxr quick-look" ar-scale="auto" ar-placement="floor">
+    <button slot="ar-button" class="ar">ჩემს ოთახში (AR)</button>
+  </model-viewer>
+  <div class="sw" id="sw" hidden></div>
+  <p class="no" id="no">ამ ტელეფონზე ან ბრაუზერში AR ვერ ჩაირთო. სცადეთ Chrome (Android) ან Safari (iPhone).</p>
+</div>
+<div class="help"><b>როგორ:</b>
+<ol><li>დააჭირეთ „ჩემს ოთახში (AR)“ და დართეთ ნება კამერას.</li>
+<li>ნელა ამოძრავეთ ტელეფონი იატაკზე, სანამ ზედაპირს ამოიცნობს.</li>
+<li>აპარატი დადგება იატაკზე რეალურ ზომაზე. ერთი თითით გადაადგილეთ, ორი თითით მოატრიალეთ, გაადიდეთ ან დააპატარავეთ.</li>
+<li>შემოუარეთ გარშემო და მიუახლოვდით.</li></ol><p style="margin:8px 0 0"><b>უკეთესი სტაბილურობისთვის:</b> კარგი განათება, ერთფეროვანი პრიალა იატაკის ნაცვლად ფაქტურიანი ზედაპირი (ხალიჩა, ფილის ნაკერები), ტელეფონის ნელი მოძრაობა. ფერი აირჩიეთ AR-ის ჩართვამდე.</p></div>
 <script>
 {
 const mv=document.getElementById("mv"),sw=document.getElementById("sw"),no=document.getElementById("no");
