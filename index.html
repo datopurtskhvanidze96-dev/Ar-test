@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Medical Master — AR ტესტი</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<script type="module">import * as AR from "./ar.js?v=6";window.MMAR=AR;window.dispatchEvent(new Event("mmar"));</script>
 <style>
 :root{--blue:#0074C6}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -30,6 +32,11 @@ model-viewer{width:100%;height:100%}
 .diag pre{white-space:pre-wrap;word-break:break-word;background:#f3f7fb;padding:10px;border-radius:10px;font-size:12px}
 .diag .t{display:grid;gap:8px;margin-top:10px}
 .diag .t button{min-height:46px;border-radius:12px;border:1px solid #c9dbee;background:#fff;font:inherit;text-align:left;padding:0 14px;cursor:pointer}
+.xo{position:fixed;inset:0;z-index:10;color:#fff;font:15px/1.45 system-ui,sans-serif;touch-action:none}
+.xo .xh{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));padding:10px 14px;border-radius:14px;background:rgba(6,30,54,.75);text-align:center}
+.xo .xb{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.xo .xb button{min-height:50px;padding:0 20px;border-radius:999px;border:0;background:rgba(6,30,54,.8);color:#fff;font:600 16px/1 system-ui,sans-serif}
+.xo .xb button.x{background:#FF5A3C}
 .warn{margin:12px 16px 0;padding:12px 14px;border-radius:12px;background:#fff2e8;border:1px solid #f6b48c;font-size:15px}
 </style>
 </head>
@@ -47,15 +54,16 @@ model-viewer{width:100%;height:100%}
   <div class="arbtns"><button type="button" class="ar" id="arMain">ჩემს ოთახში (AR)</button><button type="button" class="ar alt" id="arWeb" hidden>AR — ბრაუზერში</button></div>
 </div>
 <div class="help"><b>როგორ:</b>
-<ol><li>დააჭირეთ „ჩემს ოთახში (AR)“. Android-ზე ის Google-ის AR-ს (ARCore) ხსნის, iPhone-ზე Apple-ისას. თუ Android-ზე არ გაიხსნა, სცადეთ „AR — ბრაუზერში“.</li>
+<ol><li>დააჭირეთ „ჩემს ოთახში (AR)“. iPhone-ზე Apple-ის AR გაიხსნება, Android-ზე კი AR ბრაუზერში, სადაც მოდელი იატაკზე დამაგრდება.</li>
 <li>დართეთ კამერის ნებართვა და ნელა ამოძრავეთ ტელეფონი იატაკზე, სანამ ზედაპირს ამოიცნობს.</li>
-<li>აპარატი იატაკზე რეალურ ზომაზე დადგება. ერთი თითით გადაადგილეთ, ორი თითით მოატრიალეთ, გაადიდეთ ან დააპატარავეთ.</li>
+<li>როცა იატაკზე თეთრი წრე გამოჩნდება, შეეხეთ ეკრანს და აპარატი იქ დადგება რეალურ ზომაზე. ერთი თითით მოატრიალეთ, ორი თითით გაადიდეთ. სხვა ადგილისთვის დააჭირეთ „ხელახლა დადგმა“.</li>
 <li>შემოუარეთ გარშემო და მიუახლოვდით.</li></ol>
 <p style="margin:8px 0 0"><b>უკეთესი სტაბილურობისთვის:</b> კარგი განათება, ფაქტურიანი იატაკი (ხალიჩა, ფილის ნაკერები) და ტელეფონის ნელი მოძრაობა. ფერი AR-ის ჩართვამდე აირჩიეთ.</p></div>
+<div class="xo" id="xo" hidden><p class="xh" id="xh"></p><div class="xb"><button type="button" id="xreset" hidden>ხელახლა დადგმა</button><button type="button" class="x" id="xend">დასრულება</button></div></div>
 <details class="diag" id="diag"><summary>ტესტის რეჟიმი (თუ AR არ იხსნება)</summary>
 <p>დააჭირეთ ღილაკებს რიგრიგობით და დაიმახსოვრეთ, რომელმა გახსნა კამერა. შემდეგ ამ ბლოკის ტექსტი გადაუღეთ ან გამომიგზავნეთ.</p>
 <pre id="info"></pre>
-<div class="t"><button type="button" data-t="1">1. Google AR — ARCore-ით</button><button type="button" data-t="2">2. Google AR — „Google“ აპით</button><button type="button" data-t="3">3. Google AR — ჩვეულებრივი ბმული</button><button type="button" data-t="4">4. AR — ბრაუზერში</button></div></details>
+<div class="t"><button type="button" data-t="1">1. Google AR — ARCore-ით</button><button type="button" data-t="2">2. Google AR — „Google“ აპით</button><button type="button" data-t="3">3. Google AR — ჩვეულებრივი ბმული</button><button type="button" data-t="4">4. AR — ბრაუზერში (ძველი)</button><button type="button" data-t="5">5. AR — ბრაუზერში, ანკერით (ახალი)</button></div></details>
 <script>
 {
 const mv=document.getElementById("mv"),sw=document.getElementById("sw"),no=document.getElementById("no");
@@ -72,13 +80,27 @@ mv.addEventListener("error",()=>say("მოდელის ფაილი ვ�
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const isAndroid=/Android/i.test(navigator.userAgent);
 const arMain=document.getElementById("arMain"),arWeb=document.getElementById("arWeb");
-arWeb.hidden=!isAndroid;
+arWeb.hidden=true;
 if(location.hash==="#no-ar"){say("Google-ის AR ვერ გაიხსნა. Play Store-ში დააყენეთ ან განაახლეთ „Google Play Services for AR“, ან სცადეთ „AR — ბრაუზერში“.");history.replaceState(null,"",location.pathname+location.search)}
 const viaModelViewer=modes=>{mv.setAttribute("ar-modes",modes);
   if(!customElements.get("model-viewer")){say("3D სანახავი ჯერ არ ჩატვირთულა, სცადეთ რამდენიმე წამში.");return}
   Promise.resolve(mv.updateComplete).then(()=>{if(mv.canActivateAR===false){say("ეს AR რეჟიმი ამ ტელეფონზე ან ბრაუზერში მიუწვდომელია.");return}return mv.activateAR()}).catch(x=>say("AR ვერ ჩაირთო: "+((x&&x.message)||x)))};
+let arBusy=false;
+async function anchored(){
+  if(arBusy)return;
+  if(!window.MMAR){say("AR მოდული ჯერ იტვირთება, სცადეთ რამდენიმე წამში.");return}
+  if(!(await window.MMAR.supported())){say("ამ ბრაუზერში ასეთი AR მიუწვდომელია. Android-ზე გამოიყენეთ Chrome.");return}
+  arBusy=true;say("მოდელი იტვირთება…");
+  const xo=document.getElementById("xo"),xr=document.getElementById("xreset");
+  try{await window.MMAR.startAR(file(),{root:xo,hint:document.getElementById("xh"),
+    placed:p=>{xr.hidden=!p},
+    bind:({reset,end})=>{xr.onclick=reset;document.getElementById("xend").onclick=end},
+    onEnd:()=>{arBusy=false;say("")}});say("")}
+  catch(x){arBusy=false;xo.hidden=true;say("AR ვერ ჩაირთო: "+((x&&x.message)||x))}
+}
 arMain.addEventListener("click",()=>{say("");
-  if(isAndroid){
+  if(isAndroid){anchored();return}
+  if(false){
     // Scene Viewer through ARCore itself, so the separate Google app is not needed
     const f=new URL(file(),location.href).href,back=location.href.split("#")[0]+"#no-ar";
     const title=model==="chair"?"Dental chair":"Intraoral X-ray";
@@ -94,11 +116,12 @@ if(inApp){const w=document.getElementById("warn");w.hidden=false;w.textContent="
 const sv=(pkg,mode)=>{const f=new URL(file(),location.href).href,back=location.href.split("#")[0]+"#no-ar";
   return "intent://arvr.google.com/scene-viewer/1.0?file="+encodeURIComponent(f)+"&mode="+mode+"&resizable=true#Intent;scheme=https;package="+pkg+";action=android.intent.action.VIEW;S.browser_fallback_url="+encodeURIComponent(back)+";end;"};
 (async()=>{let xr="არ არის";try{if(navigator.xr)xr=await navigator.xr.isSessionSupported("immersive-ar")?"კი":"არა"}catch(e){xr="შეცდომა"}
-  document.getElementById("info").textContent="ვერსია: 5\nმოწყობილობა: "+ua+"\nშიდა ბრაუზერი: "+(inApp?"კი":"არა")+"\nWebXR AR: "+xr+"\n3D სანახავი ჩაიტვირთა: "+(customElements.get("model-viewer")?"კი":"ჯერ არა")+"\nმისამართი: "+location.href})();
+  document.getElementById("info").textContent="ვერსია: 6\nმოწყობილობა: "+ua+"\nშიდა ბრაუზერი: "+(inApp?"კი":"არა")+"\nWebXR AR: "+xr+"\n3D სანახავი ჩაიტვირთა: "+(customElements.get("model-viewer")?"კი":"ჯერ არა")+"\nმისამართი: "+location.href})();
 document.querySelector(".diag .t").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;say("");const t=b.dataset.t;
   if(t==="1")location.href=sv("com.google.ar.core","ar_only");
   else if(t==="2")location.href=sv("com.google.android.googlequicksearchbox","ar_preferred");
   else if(t==="3")location.href="https://arvr.google.com/scene-viewer/1.0?file="+encodeURIComponent(new URL(file(),location.href).href)+"&mode=ar_only";
+  else if(t==="5")anchored();
   else viaModelViewer("webxr")});
 show();
 }
