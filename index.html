@@ -25,10 +25,17 @@ model-viewer{width:100%;height:100%}
 .no{position:absolute;left:12px;right:60px;top:12px;margin:0;padding:10px 14px;border-radius:12px;background:rgba(6,30,54,.88);color:#fff;font-size:14px}
 .help{margin:0 16px 24px;padding:14px 16px;background:#fff;border-radius:16px;font-size:15px}
 .help ol{margin:6px 0 0;padding-left:20px}
+.diag{margin:0 16px 32px;padding:14px 16px;background:#fff;border-radius:16px;font-size:14px}
+.diag summary{font-weight:600;cursor:pointer;min-height:32px}
+.diag pre{white-space:pre-wrap;word-break:break-word;background:#f3f7fb;padding:10px;border-radius:10px;font-size:12px}
+.diag .t{display:grid;gap:8px;margin-top:10px}
+.diag .t button{min-height:46px;border-radius:12px;border:1px solid #c9dbee;background:#fff;font:inherit;text-align:left;padding:0 14px;cursor:pointer}
+.warn{margin:12px 16px 0;padding:12px 14px;border-radius:12px;background:#fff2e8;border:1px solid #f6b48c;font-size:15px}
 </style>
 </head>
 <body>
 <header><b>Medical Master — AR ტესტი</b><p>ნახეთ აპარატი თქვენს ოთახში, რეალურ ზომაზე.</p></header>
+<p class="warn" id="warn" hidden></p>
 <div class="tabs"><button type="button" data-m="chair" aria-pressed="true">სტომატოლოგიური სავარძელი</button><button type="button" data-m="intraoral-xray.glb" aria-pressed="false">რენტგენი</button></div>
 <div class="box">
   <model-viewer id="mv" src="dental-chair-orange.glb" alt="3D მოდელი" camera-controls touch-action="pan-y" shadow-intensity="1" auto-rotate
@@ -45,6 +52,10 @@ model-viewer{width:100%;height:100%}
 <li>აპარატი იატაკზე რეალურ ზომაზე დადგება. ერთი თითით გადაადგილეთ, ორი თითით მოატრიალეთ, გაადიდეთ ან დააპატარავეთ.</li>
 <li>შემოუარეთ გარშემო და მიუახლოვდით.</li></ol>
 <p style="margin:8px 0 0"><b>უკეთესი სტაბილურობისთვის:</b> კარგი განათება, ფაქტურიანი იატაკი (ხალიჩა, ფილის ნაკერები) და ტელეფონის ნელი მოძრაობა. ფერი AR-ის ჩართვამდე აირჩიეთ.</p></div>
+<details class="diag" id="diag"><summary>ტესტის რეჟიმი (თუ AR არ იხსნება)</summary>
+<p>დააჭირეთ ღილაკებს რიგრიგობით და დაიმახსოვრეთ, რომელმა გახსნა კამერა. შემდეგ ამ ბლოკის ტექსტი გადაუღეთ ან გამომიგზავნეთ.</p>
+<pre id="info"></pre>
+<div class="t"><button type="button" data-t="1">1. Google AR — ARCore-ით</button><button type="button" data-t="2">2. Google AR — „Google“ აპით</button><button type="button" data-t="3">3. Google AR — ჩვეულებრივი ბმული</button><button type="button" data-t="4">4. AR — ბრაუზერში</button></div></details>
 <script>
 {
 const mv=document.getElementById("mv"),sw=document.getElementById("sw"),no=document.getElementById("no");
@@ -77,6 +88,18 @@ arMain.addEventListener("click",()=>{say("");
   else say("AR ტელეფონზე მუშაობს: გახსენით ეს გვერდი Android-ის Chrome-ში ან iPhone-ის Safari-ში.");
 });
 arWeb.addEventListener("click",()=>{say("");viaModelViewer("webxr")});
+/* diagnostics */
+const ua=navigator.userAgent,inApp=/FBAN|FBAV|Instagram|Telegram|Viber|Line\/|MicroMessenger|; wv\)/i.test(ua);
+if(inApp){const w=document.getElementById("warn");w.hidden=false;w.textContent="ეს გვერდი მესენჯერის შიდა ბრაუზერშია გახსნილი და იქ AR არ მუშაობს. დააჭირეთ მენიუს (⋮) და აირჩიეთ „Chrome-ში გახსნა“."}
+const sv=(pkg,mode)=>{const f=new URL(file(),location.href).href,back=location.href.split("#")[0]+"#no-ar";
+  return "intent://arvr.google.com/scene-viewer/1.0?file="+encodeURIComponent(f)+"&mode="+mode+"&resizable=true#Intent;scheme=https;package="+pkg+";action=android.intent.action.VIEW;S.browser_fallback_url="+encodeURIComponent(back)+";end;"};
+(async()=>{let xr="არ არის";try{if(navigator.xr)xr=await navigator.xr.isSessionSupported("immersive-ar")?"კი":"არა"}catch(e){xr="შეცდომა"}
+  document.getElementById("info").textContent="ვერსია: 5\nმოწყობილობა: "+ua+"\nშიდა ბრაუზერი: "+(inApp?"კი":"არა")+"\nWebXR AR: "+xr+"\n3D სანახავი ჩაიტვირთა: "+(customElements.get("model-viewer")?"კი":"ჯერ არა")+"\nმისამართი: "+location.href})();
+document.querySelector(".diag .t").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;say("");const t=b.dataset.t;
+  if(t==="1")location.href=sv("com.google.ar.core","ar_only");
+  else if(t==="2")location.href=sv("com.google.android.googlequicksearchbox","ar_preferred");
+  else if(t==="3")location.href="https://arvr.google.com/scene-viewer/1.0?file="+encodeURIComponent(new URL(file(),location.href).href)+"&mode=ar_only";
+  else viaModelViewer("webxr")});
 show();
 }
 </script>
